@@ -16,9 +16,9 @@
         <h1>CUPLE</h1>
         <p>Натисніть кнопку нижче, щоб завантажити офіційний інсталяційний файл програми для Android та керувати вашим
             нічником.</p>
-        <a href="https://github.com/ccuple/cuple_web/releases/download/v1.4.0/Cuple_v1.4.0.apk" class="btn-download"
-            download>Завантажити Cuple_v1.4.0.apk</a>
-        <div class="version-info">Версія: 1.4.0 (Android)</div>
+        <a id="download-btn" href="Cuple_v1.0.0.apk" class="btn-download">Завантажити Cuple_v2.4.0.apk</a>
+        <p id="app-version" class="version-info" >Версія: 1.0.0 (Android)</p>
+
     </div>
 
     <!-- Новий блок: Галерея функцій та скріншотів -->
@@ -27,10 +27,10 @@
     <div class="container screenshots-grid">
 
         <div class="screenshot-card">
-            <img src="styles/images/pairing.jpg" alt="Огляд пристрою">
+            <img src="styles/images/pairing_new.jpg" alt="Огляд пристрою">
             <h3>Прив’яжіть додаток</h3>
-            <p>При першому запуску введіть ID код. Він є на дні Вашої підставки. Для підтвердження потрібно підтвердити
-                прив’язку кнопкою на підставці.</p>
+            <p>Ввімкніть Bluetooth на смартфоні. На деяких смартфонах обов'язково треба вмикати GPS. Ввімкніть Ваш
+                світильник та почніть пошук. Слідкуйте за підказками в додатку.</p>
         </div>
 
         <div class="screenshot-card">
@@ -83,6 +83,45 @@
     
         &copy; 2026 CUPLE. Усі права захищено.
     </div>
+
+<script>
+  const apiHost = 'api.' + 'github.com';
+  
+  fetch(`https://${apiHost}/repos/ccuple/cuple_web/releases`)
+    .then(response => {
+      if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+      return response.json();
+    })
+    .then(releases => {
+      // Знаходимо найсвіжіший не-чернетковий реліз, у якому є файл .apk
+      const appRelease = releases.find(release => 
+        !release.draft && 
+        release.assets.some(asset => asset.name.toLowerCase().endsWith('.apk'))
+      );
+
+      if (appRelease) {
+        const apkAsset = appRelease.assets.find(asset => asset.name.toLowerCase().endsWith('.apk'));
+        const version = appRelease.tag_name.replace(/^v/i, ''); 
+
+        const btn = document.getElementById('download-btn');
+        const versionText = document.getElementById('app-version');
+
+        if (btn) {
+          btn.href = apkAsset.browser_download_url;
+          // Виводимо точну оригінальну назву файлу з релізу (наприклад, Cuple_v2.5.3.apk)
+          btn.textContent = `Завантажити ${apkAsset.name}`;
+        }
+        if (versionText) {
+          versionText.textContent = `Версія: ${version} (Android)`;
+        }
+      }
+    })
+    .catch(error => console.error('Помилка завантаження релізу:', error));
+</script>
+
+
+
+
 </body>
 
 </html>
